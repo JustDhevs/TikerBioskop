@@ -7,25 +7,25 @@
     <!-- Header -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
+            <div class="card bg-gradient-primary text-white shadow">
+                <div class="card-body py-4">
                     <div class="row align-items-center">
                         <div class="col-md-8">
-                            <h2 class="card-title mb-1">
+                            <h2 class="card-title mb-2">
                                 <i class="fas fa-cash-register me-2"></i>Dashboard Kasir
                             </h2>
-                            <p class="card-text mb-0">Selamat datang, <strong>{{ Auth::user()->nama }}</strong>! 
-                                <span id="greeting"></span>
+                            <p class="card-text mb-0 fs-5">Selamat datang, <strong>{{ Auth::user()->nama }}</strong>! 
+                                <span id="greeting" class="fw-bold"></span>
                             </p>
                         </div>
                         <div class="col-md-4 text-md-end">
-                            <div class="h4 mb-0">
+                            <div class="h4 mb-1">
                                 <i class="fas fa-calendar-day me-2"></i>
                                 {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
                             </div>
-                            <div class="fs-6">
-                                <i class="fas fa-clock me-1"></i>
-                                <span id="currentTime"></span>
+                            <div class="fs-5">
+                                <i class="fas fa-clock me-2"></i>
+                                <span id="currentTime" class="fw-bold"></span>
                             </div>
                         </div>
                     </div>
@@ -42,8 +42,10 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Transaksi Hari Ini</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $todayTransactions }}</div>
+                                <i class="fas fa-receipt me-1"></i>Transaksi Hari Ini
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $todayTransactions ?? 0 }}</div>
+                            <div class="text-xs text-muted mt-1">Total transaksi berhasil</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-receipt fa-2x text-gray-300"></i>
@@ -59,8 +61,10 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Pendapatan Hari Ini</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</div>
+                                <i class="fas fa-money-bill-wave me-1"></i>Pendapatan Hari Ini
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp {{ number_format($todayRevenue ?? 0, 0, ',', '.') }}</div>
+                            <div class="text-xs text-muted mt-1">Total pendapatan kotor</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
@@ -76,8 +80,10 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Menunggu Pembayaran Online</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $pendingOnlineOrders }}</div>
+                                <i class="fas fa-clock me-1"></i>Menunggu Konfirmasi
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $pendingOnlineOrders ?? 0 }}</div>
+                            <div class="text-xs text-muted mt-1">Pesanan online pending</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-clock fa-2x text-gray-300"></i>
@@ -93,8 +99,10 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Tiket Offline Hari Ini</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $offlineTicketsToday }}</div>
+                                <i class="fas fa-walking me-1"></i>Tiket Offline
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $offlineTicketsToday ?? 0 }}</div>
+                            <div class="text-xs text-muted mt-1">Tiket langsung di loket</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-walking fa-2x text-gray-300"></i>
@@ -112,15 +120,18 @@
             <!-- Quick Actions -->
             <div class="row mb-4">
                 <div class="col-md-6 mb-3">
-                    <div class="card h-100">
-                        <div class="card-header bg-success text-white">
+                    <div class="card border-success shadow h-100">
+                        <div class="card-header bg-success text-white py-3">
                             <h5 class="card-title mb-0">
                                 <i class="fas fa-walking me-2"></i>Tiket Offline
                             </h5>
                         </div>
-                        <div class="card-body text-center">
-                            <p class="card-text">Buat tiket untuk pembelian langsung di loket</p>
-                            <a href="{{ route('kasir.tiket.offline') }}" class="btn btn-success btn-lg w-100">
+                        <div class="card-body text-center py-4">
+                            <div class="mb-3">
+                                <i class="fas fa-ticket-alt fa-3x text-success mb-3"></i>
+                                <p class="card-text">Buat tiket untuk pembelian langsung di loket</p>
+                            </div>
+                            <a href="{{ route('kasir.tiket.offline') }}" class="btn btn-success btn-lg w-100 py-2">
                                 <i class="fas fa-plus me-2"></i>Buat Tiket Offline
                             </a>
                         </div>
@@ -128,15 +139,18 @@
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <div class="card h-100">
-                        <div class="card-header bg-info text-white">
+                    <div class="card border-info shadow h-100">
+                        <div class="card-header bg-info text-white py-3">
                             <h5 class="card-title mb-0">
                                 <i class="fas fa-laptop me-2"></i>Tiket Online
                             </h5>
                         </div>
-                        <div class="card-body text-center">
-                            <p class="card-text">Proses pembayaran tiket yang dipesan online</p>
-                            <a href="{{ route('kasir.tiket.online') }}" class="btn btn-info btn-lg w-100">
+                        <div class="card-body text-center py-4">
+                            <div class="mb-3">
+                                <i class="fas fa-mobile-alt fa-3x text-info mb-3"></i>
+                                <p class="card-text">Konfirmasi pembayaran tiket yang dipesan online</p>
+                            </div>
+                            <a href="{{ route('kasir.tiket.online') }}" class="btn btn-info btn-lg w-100 py-2">
                                 <i class="fas fa-cog me-2"></i>Kelola Tiket Online
                             </a>
                         </div>
@@ -145,23 +159,24 @@
             </div>
 
             <!-- Jadwal Tayang Hari Ini -->
-            <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white py-3">
                     <h5 class="card-title mb-0">
                         <i class="fas fa-calendar-day me-2"></i>Jadwal Tayang Hari Ini
+                        <span class="badge bg-light text-primary ms-2">{{ $todaySchedules->count() ?? 0 }}</span>
                     </h5>
                 </div>
-                <div class="card-body">
-                    @if($todaySchedules->count() > 0)
+                <div class="card-body p-0">
+                    @if(($todaySchedules->count() ?? 0) > 0)
                         <div class="table-responsive">
-                            <table class="table table-striped table-hover">
-                                <thead>
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
                                     <tr>
-                                        <th>Film</th>
-                                        <th>Jam</th>
-                                        <th>Studio</th>
-                                        <th>Kursi Tersedia</th>
-                                        <th>Status</th>
+                                        <th class="border-0">Film</th>
+                                        <th class="border-0">Jam</th>
+                                        <th class="border-0">Studio</th>
+                                        <th class="border-0">Kursi Tersedia</th>
+                                        <th class="border-0">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -174,25 +189,28 @@
                                     @endphp
                                     <tr>
                                         <td>
-                                            <strong>{{ $schedule->film->judul }}</strong>
-                                            <br>
-                                            <small class="text-muted">{{ $schedule->film->genre }}</small>
+                                            <div>
+                                                <strong class="text-primary">{{ $schedule->film->judul }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ $schedule->film->genre }}</small>
+                                            </div>
                                         </td>
                                         <td>
-                                            <strong>{{ $schedule->jam }}</strong>
+                                            <span class="badge bg-dark fs-6">{{ \Carbon\Carbon::parse($schedule->jam)->format('H:i') }}</span>
                                         </td>
                                         <td>
-                                            <span class="badge bg-secondary">Studio {{ $schedule->studio }}</span>
+                                            <span class="badge bg-secondary fs-6">Studio {{ $schedule->studio }}</span>
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                                <div class="progress flex-grow-1 me-2" style="height: 10px;">
                                                     <div class="progress-bar {{ $persentase > 80 ? 'bg-danger' : ($persentase > 50 ? 'bg-warning' : 'bg-success') }}" 
                                                          role="progressbar" 
-                                                         style="width: {{ $persentase }}%">
+                                                         style="width: {{ $persentase }}%"
+                                                         title="{{ $persentase }}% terisi">
                                                     </div>
                                                 </div>
-                                                <small>{{ $kursiTersedia }}/{{ $totalKursi }}</small>
+                                                <small class="fw-bold">{{ $kursiTersedia }}/{{ $totalKursi }}</small>
                                             </div>
                                         </td>
                                         <td>
@@ -208,9 +226,10 @@
                             </table>
                         </div>
                     @else
-                        <div class="text-center py-4">
-                            <i class="fas fa-film fa-3x text-muted mb-3"></i>
+                        <div class="text-center py-5">
+                            <i class="fas fa-film fa-4x text-muted mb-3"></i>
                             <h5 class="text-muted">Tidak ada jadwal tayang hari ini</h5>
+                            <p class="text-muted">Silakan cek jadwal untuk hari lainnya</p>
                         </div>
                     @endif
                 </div>
@@ -220,57 +239,78 @@
         <!-- Right Column - Ringkasan & Transaksi Terbaru -->
         <div class="col-lg-4">
             <!-- Ringkasan Pembayaran -->
-            <div class="card mb-4">
-                <div class="card-header bg-warning text-dark">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning text-dark py-3">
                     <h5 class="card-title mb-0">
                         <i class="fas fa-chart-pie me-2"></i>Ringkasan Pembayaran
                     </h5>
                 </div>
                 <div class="card-body">
-                    @foreach($paymentSummary as $method => $amount)
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-medium">{{ $method }}:</span>
-                        <span class="fw-bold text-success">Rp {{ number_format($amount, 0, ',', '.') }}</span>
-                    </div>
-                    @endforeach
-                    <hr>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold">Total:</span>
-                        <span class="fw-bold text-primary">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</span>
-                    </div>
+                    @if(isset($paymentSummary) && count($paymentSummary) > 0)
+                        @foreach($paymentSummary as $method => $amount)
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                            <span class="fw-medium">
+                                <i class="fas fa-{{ $method == 'Cash' ? 'money-bill' : ($method == 'Transfer' ? 'exchange-alt' : 'mobile-alt') }} me-2 text-primary"></i>
+                                {{ $method }}
+                            </span>
+                            <span class="fw-bold text-success">Rp {{ number_format($amount, 0, ',', '.') }}</span>
+                        </div>
+                        @endforeach
+                        <hr class="my-3">
+                        <div class="d-flex justify-content-between align-items-center p-2 bg-primary text-white rounded">
+                            <span class="fw-bold">TOTAL:</span>
+                            <span class="fw-bold fs-5">Rp {{ number_format($todayRevenue ?? 0, 0, ',', '.') }}</span>
+                        </div>
+                    @else
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">Belum ada transaksi hari ini</p>
+                        </div>
+                    @endif
                 </div>
             </div>
 
             <!-- Transaksi Terbaru -->
-            <div class="card">
-                <div class="card-header bg-dark text-white">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white py-3">
                     <h5 class="card-title mb-0">
                         <i class="fas fa-history me-2"></i>Transaksi Terbaru
+                        <span class="badge bg-light text-dark ms-2">{{ $recentTransactions->count() ?? 0 }}</span>
                     </h5>
                 </div>
-                <div class="card-body">
-                    @if($recentTransactions->count() > 0)
+                <div class="card-body p-0">
+                    @if(($recentTransactions->count() ?? 0) > 0)
                         <div class="list-group list-group-flush">
                             @foreach($recentTransactions as $transaction)
-                            <div class="list-group-item px-0">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h6 class="mb-1">{{ $transaction->pemesanan->jadwal->film->judul }}</h6>
-                                    <small class="text-success">Rp {{ number_format($transaction->jumlah_bayar, 0, ',', '.') }}</small>
+                            <div class="list-group-item border-0">
+                                <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0 text-primary">{{ $transaction->pemesanan->jadwal->film->judul }}</h6>
+                                    <span class="badge bg-success fs-6">Rp {{ number_format($transaction->jumlah_bayar, 0, ',', '.') }}</span>
                                 </div>
-                                <p class="mb-1 small">
-                                    {{ $transaction->pemesanan->kode_pemesanan }}
-                                </p>
-                                <small class="text-muted">
-                                    {{ \Carbon\Carbon::parse($transaction->tanggal_bayar)->format('H:i') }} • 
-                                    {{ $transaction->metode_pembayaran }}
-                                </small>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-ticket-alt me-1"></i>
+                                        {{ $transaction->pemesanan->kode_pemesanan }}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ \Carbon\Carbon::parse($transaction->tanggal_bayar)->format('H:i') }}
+                                    </small>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge bg-secondary">{{ $transaction->metode_pembayaran }}</span>
+                                    @if($transaction->kasir)
+                                        <small class="text-muted ms-2">by {{ $transaction->kasir->nama }}</small>
+                                    @endif
+                                </div>
                             </div>
                             @endforeach
                         </div>
                     @else
-                        <div class="text-center py-3">
-                            <i class="fas fa-receipt fa-2x text-muted mb-2"></i>
-                            <p class="text-muted mb-0">Belum ada transaksi hari ini</p>
+                        <div class="text-center py-5">
+                            <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">Belum ada transaksi</h6>
+                            <p class="text-muted small">Transaksi akan muncul di sini</p>
                         </div>
                     @endif
                 </div>
@@ -282,22 +322,46 @@
 <style>
 .card {
     border: none;
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    border-radius: 0.5rem;
+    transition: transform 0.2s;
 }
-.border-left-primary {
-    border-left: 0.25rem solid #4e73df !important;
+
+.card:hover {
+    transform: translateY(-2px);
 }
-.border-left-success {
-    border-left: 0.25rem solid #1cc88a !important;
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
 }
-.border-left-info {
-    border-left: 0.25rem solid #36b9cc !important;
-}
-.border-left-warning {
-    border-left: 0.25rem solid #f6c23e !important;
-}
+
+.border-left-primary { border-left: 0.25rem solid #4e73df !important; }
+.border-left-success { border-left: 0.25rem solid #1cc88a !important; }
+.border-left-info { border-left: 0.25rem solid #36b9cc !important; }
+.border-left-warning { border-left: 0.25rem solid #f6c23e !important; }
+
 .progress {
     background-color: #eaecf4;
+    border-radius: 0.5rem;
+}
+
+.progress-bar {
+    border-radius: 0.5rem;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.list-group-item {
+    border: none;
+    padding: 1rem;
+    border-bottom: 1px solid #eaecf4 !important;
+}
+
+.list-group-item:last-child {
+    border-bottom: none !important;
 }
 </style>
 
@@ -318,22 +382,24 @@ function setGreeting() {
     const hour = new Date().getHours();
     let greeting = '';
     
-    if (hour < 12) greeting = 'Selamat pagi!';
-    else if (hour < 15) greeting = 'Selamat siang!';
-    else if (hour < 19) greeting = 'Selamat sore!';
-    else greeting = 'Selamat malam!';
+    if (hour < 12) greeting = 'Selamat pagi! 🌅';
+    else if (hour < 15) greeting = 'Selamat siang! ☀️';
+    else if (hour < 19) greeting = 'Selamat sore! 🌇';
+    else greeting = 'Selamat malam! 🌙';
     
     document.getElementById('greeting').textContent = greeting;
 }
 
 // Initialize
-setGreeting();
-updateTime();
-setInterval(updateTime, 1000);
+document.addEventListener('DOMContentLoaded', function() {
+    setGreeting();
+    updateTime();
+    setInterval(updateTime, 1000);
+});
 
-// Auto refresh dashboard setiap 30 detik
+// Auto refresh dashboard setiap 60 detik
 setTimeout(() => {
     window.location.reload();
-}, 30000);
+}, 60000);
 </script>
 @endsection

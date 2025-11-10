@@ -9,7 +9,6 @@ class Harga extends Model
 {
     use HasFactory;
 
-    // Specify the table name
     protected $table = 'harga';
 
     protected $fillable = [
@@ -17,9 +16,15 @@ class Harga extends Model
         'nominal'
     ];
 
-    // Relationships
-    public function films()
+    // Relationships - PERBAIKI INI
+    public function film()
     {
-        return $this->hasMany(Film::class);
+        return $this->hasMany(Film::class, 'harga_id'); // ⬅️ GUNAKAN film() BUKAN films()
+    }
+
+    // Accessor untuk format nominal
+    public function getNominalFormattedAttribute()
+    {
+        return 'Rp ' . number_format($this->nominal, 0, ',', '.');
     }
 }

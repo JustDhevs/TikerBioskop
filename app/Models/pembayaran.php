@@ -9,28 +9,18 @@ class Pembayaran extends Model
 {
     use HasFactory;
 
+    protected $table = 'pembayaran'; // ⬅️ PASTIKAN INI
+
     protected $fillable = [
         'pemesanan_id',
         'metode_pembayaran',
         'tanggal_bayar', 
         'jumlah_bayar',
         'status_pembayaran',
-        'kode_pembayaran', // ⬅️ PASTIKAN ADA
+        'kode_pembayaran',
         'kasir_id',
         'alasan_penolakan'
     ];
-
-    // Optional: Auto generate jika lupa
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::creating(function ($pembayaran) {
-            if (empty($pembayaran->kode_pembayaran)) {
-                $pembayaran->kode_pembayaran = 'PAY-' . uniqid() . '-' . time();
-            }
-        });
-    }
 
     // Relationships
     public function pemesanan()

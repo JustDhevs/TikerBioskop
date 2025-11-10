@@ -9,7 +9,6 @@ class Film extends Model
 {
     use HasFactory;
 
-    // TAMBAH INI
     protected $table = 'films';
 
     protected $fillable = [
@@ -25,7 +24,7 @@ class Film extends Model
     // Relationships
     public function harga()
     {
-        return $this->belongsTo(Harga::class);
+        return $this->belongsTo(Harga::class); // ⬅️ RELATIONSHIP KE HARGA
     }
 
     public function jadwal()
@@ -47,5 +46,17 @@ class Film extends Model
     public function scopeHistory($query)
     {
         return $query->where('status', 'History');
+    }
+
+    // Accessors
+    public function getDurasiFormattedAttribute()
+    {
+        $jam = floor($this->durasi / 60);
+        $menit = $this->durasi % 60;
+        
+        if ($jam > 0) {
+            return $jam . ' jam ' . $menit . ' menit';
+        }
+        return $menit . ' menit';
     }
 }

@@ -24,7 +24,7 @@
                             </h3>
                         </div>
                         <div class="card-body">
-                            <form method="POST" action="{{ route('pembayaran.proses', $pemesanan->id) }}">
+                            <form method="POST" action="{{ route('pembayaran.proses', $pemesanan->id) }}" id="paymentForm">
                                 @csrf
 
                                 <!-- Order Summary -->
@@ -48,11 +48,11 @@
 
                                 <!-- Payment Methods -->
                                 <div class="mb-3">
-                                    <label class="form-label">Pilih Metode Pembayaran</label>
+                                    <label class="form-label fw-bold">Pilih Metode Pembayaran <span class="text-danger">*</span></label>
                                     <div class="border rounded p-3">
                                         <div class="form-check mb-2">
                                             <input class="form-check-input" type="radio" name="metode_pembayaran" 
-                                                id="cash" value="Cash" checked>
+                                                id="cash" value="Cash" checked required>
                                             <label class="form-check-label" for="cash">
                                                 <i class="fas fa-money-bill-wave me-2 text-success"></i>
                                                 <strong>Cash</strong> - Bayar di loket kasir
@@ -60,7 +60,7 @@
                                         </div>
                                         <div class="form-check mb-2">
                                             <input class="form-check-input" type="radio" name="metode_pembayaran" 
-                                                id="transfer" value="Transfer">
+                                                id="transfer" value="Transfer" required>
                                             <label class="form-check-label" for="transfer">
                                                 <i class="fas fa-exchange-alt me-2 text-info"></i>
                                                 <strong>Transfer Bank</strong> - Transfer manual ke rekening
@@ -68,13 +68,16 @@
                                         </div>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="metode_pembayaran" 
-                                                id="ewallet" value="E-Wallet">
+                                                id="ewallet" value="E-Wallet" required>
                                             <label class="form-check-label" for="ewallet">
                                                 <i class="fas fa-mobile-alt me-2 text-warning"></i>
                                                 <strong>E-Wallet</strong> - QRIS, GoPay, OVO, Dana
                                             </label>
                                         </div>
                                     </div>
+                                    @error('metode_pembayaran')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <!-- Payment Instructions -->
@@ -102,7 +105,7 @@
                                 </div>
 
                                 <div class="d-grid gap-2 mt-4">
-                                    <button type="submit" class="btn btn-success btn-lg">
+                                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
                                         <i class="fas fa-check-circle me-2"></i>Konfirmasi Pesanan - Rp {{ number_format($pemesanan->total_harga, 0, ',', '.') }}
                                     </button>
                                     <a href="{{ route('pemesanan.riwayat') }}" class="btn btn-outline-secondary">
@@ -138,7 +141,7 @@
                             <div class="mt-3 p-3 bg-light rounded">
                                 <small class="text-muted">
                                     <i class="fas fa-info-circle me-1"></i>
-                                    Pesanan akan berstatus <strong>Pending</strong> sampai dikonfirmasi oleh kasir.
+                                    Pesanan akan berstatus <strong>Menunggu</strong> sampai dikonfirmasi oleh kasir.
                                 </small>
                             </div>
 
@@ -146,7 +149,7 @@
                             <div class="mt-3 p-3 border rounded">
                                 <h6 class="mb-2">Status Pesanan:</h6>
                                 <div class="d-flex align-items-center">
-                                    <span class="badge bg-warning me-2">PENDING</span>
+                                    <span class="badge bg-warning me-2">MENUNGGU</span>
                                     <small>Menunggu konfirmasi kasir</small>
                                 </div>
                             </div>
@@ -160,6 +163,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const paymentForm = document.getElementById('paymentForm');
+    const submitBtn = document.getElementById('submitBtn');
     const paymentMethods = document.querySelectorAll('input[name="metode_pembayaran"]');
     const instructionsDiv = document.getElementById('paymentInstructions');
     const instructionTitle = document.getElementById('instructionTitle');
@@ -255,6 +260,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 instructionContent.innerHTML = paymentInstructions[selectedMethod].content;
             }
         });
+    });
+
+    // Prevent double submit
+    paymentForm.addEventListener('submit', function(e) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     });
 });
 </script>

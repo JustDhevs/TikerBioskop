@@ -98,17 +98,15 @@ Route::prefix('owner')->middleware(['auth', 'role:owner'])->group(function () {
 // Kasir Routes
 Route::prefix('kasir')->middleware(['auth', 'role:kasir'])->group(function () {
     Route::get('/dashboard', [KasirDashboardController::class, 'index'])->name('kasir.dashboard');
-
+    
     // Tiket Offline
     Route::get('/tiket/offline', [KasirTiketController::class, 'createOffline'])->name('kasir.tiket.offline');
     Route::post('/tiket/offline', [KasirTiketController::class, 'storeOffline'])->name('kasir.tiket.offline.store');
     
-    // Tiket Online - Konfirmasi pembayaran
+    // Tiket Online
     Route::get('/tiket/online', [KasirTiketController::class, 'indexOnline'])->name('kasir.tiket.online');
-    Route::get('/tiket/cetak/{pemesananId}', [KasirTiketController::class, 'cetakTiket'])->name('kasir.tiket.cetak');
+    Route::post('/tiket/proses/{pemesananId}', [KasirTiketController::class, 'prosesPembayaranOnline'])->name('kasir.tiket.proses'); // ⬅️ INI YANG HILANG
     
-    // Konfirmasi pembayaran oleh kasir
-    Route::get('/pesanan-pending', [PembayaranController::class, 'listPending'])->name('pembayaran.listPending');
-    Route::post('/konfirmasi/{pemesananId}', [PembayaranController::class, 'konfirmasiPembayaran'])->name('pembayaran.konfirmasi');
-    Route::post('/tolak/{pemesananId}', [PembayaranController::class, 'tolakPembayaran'])->name('pembayaran.tolak');
+    // Cetak Tiket
+    Route::get('/tiket/cetak/{pemesananId}', [KasirTiketController::class, 'cetakTiket'])->name('kasir.tiket.cetak');
 });

@@ -10,7 +10,7 @@ class HargaController extends Controller
 {
     public function index()
     {
-        $harga = Harga::withCount('films')->get();
+        $harga = Harga::withCount('film')->get();
         return view('admin.harga.index', compact('harga'));
     }
 
@@ -36,8 +36,8 @@ class HargaController extends Controller
         $harga = Harga::with(['films.jadwal'])->withCount('films')->findOrFail($id);
         
         $filmStats = [
-            'play_now' => $harga->films->where('status', 'Play Now')->count(),
-            'coming_soon' => $harga->films->where('status', 'Coming Soon')->count(),
+            'play_now' => $harga->film->where('status', 'Play Now')->count(),
+            'coming_soon' => $harga->film->where('status', 'Coming Soon')->count(),
         ];
 
         return view('admin.harga.show', compact('harga', 'filmStats'));
@@ -67,7 +67,7 @@ class HargaController extends Controller
     {
         $harga = Harga::withCount('films')->findOrFail($id);
 
-        if ($harga->films_count > 0) {
+        if ($harga->film_count > 0) {
             return redirect()->route('admin.harga.index')
                 ->with('error', 'Tidak dapat menghapus harga yang sedang digunakan oleh film.');
         }

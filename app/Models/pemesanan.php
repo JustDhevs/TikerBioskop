@@ -4,28 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 
 class Pemesanan extends Model
 {
     use HasFactory;
 
-    // Specify the table name
     protected $table = 'pemesanan';
 
     protected $fillable = [
-        'kode_pemesanan',
         'user_id',
-        'jadwal_id',
+        'jadwal_id', 
+        'kode_pemesanan',
         'total_harga',
         'status'
-    ];
-
-    // Add date casting
-    protected $casts = [
-        'tanggal_pesan' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime'
     ];
 
     // Relationships
@@ -39,24 +30,18 @@ class Pemesanan extends Model
         return $this->belongsTo(Jadwal::class);
     }
 
-    public function pemesananKursi()
+    public function kursi()
     {
-        return $this->hasMany(PemesananKursi::class);
+    return $this->belongsToMany(
+        Kursi::class, 
+        'pemesanan_kursi', // NAMA TABLE PIVOT
+        'pemesanan_id',    // FOREIGN KEY DI PIVOT TABLE  
+        'kursi_id'         // RELATED KEY DI PIVOT TABLE
+    );
     }
 
     public function pembayaran()
     {
-        return $this->hasOne(Pembayaran::class);
-    }
-
-    public function kursi()
-    {
-        return $this->belongsToMany(Kursi::class, 'pemesanan_kursi');
-    }
-
-    // Accessor for formatted date
-    public function getTanggalPesanFormattedAttribute()
-    {
-        return $this->created_at->format('d F Y H:i'); // Gunakan created_at
+        return $this->hasOne(Pembayaran::class, 'pemesanan_id');
     }
 }

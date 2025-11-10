@@ -9,7 +9,6 @@ class Kursi extends Model
 {
     use HasFactory;
 
-    // Specify the table name
     protected $table = 'kursi';
 
     protected $fillable = [
@@ -24,8 +23,13 @@ class Kursi extends Model
         return $this->belongsTo(Jadwal::class);
     }
 
-    public function pemesananKursi()
-    {
-        return $this->hasMany(PemesananKursi::class);
-    }
+    public function kursi()
+{
+    return $this->belongsToMany(
+        Kursi::class, 
+        'pemesanan_kursi', // NAMA TABLE PIVOT
+        'pemesanan_id',    // FOREIGN KEY DI PIVOT TABLE  
+        'kursi_id'         // RELATED KEY DI PIVOT TABLE
+    );
+}
 }
