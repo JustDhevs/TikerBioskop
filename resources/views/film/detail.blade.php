@@ -3,7 +3,7 @@
 @section('title', $film->judul . ' - TIXKOM')
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5 film-detail-page">
     <div class="row">
         <!-- Film Poster -->
         <div class="col-md-4 mb-4">

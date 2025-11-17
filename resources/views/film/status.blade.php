@@ -3,7 +3,7 @@
 @section('title', $title . ' - TIXKOM')
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5 film-status-page">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">

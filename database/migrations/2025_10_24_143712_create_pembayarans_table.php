@@ -21,6 +21,12 @@ public function up()
         $table->foreignId('kasir_id')->nullable()->constrained('users'); 
         $table->text('alasan_penolakan')->nullable();
         $table->timestamps();
+
+        $table->string('midtrans_snap_token')->nullable();
+        $table->string('midtrans_order_id')->nullable();
+        $table->string('midtrans_transaction_id')->nullable();
+        $table->string('midtrans_payment_type')->nullable();
+        $table->text('midtrans_response')->nullable();
     });
 }
 

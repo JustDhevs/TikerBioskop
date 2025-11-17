@@ -14,7 +14,7 @@
                             <h2 class="card-title mb-2">
                                 <i class="fas fa-cash-register me-2"></i>Dashboard Kasir
                             </h2>
-                            <p class="card-text mb-0 fs-5">Selamat datang, <strong>{{ Auth::user()->nama }}</strong>! 
+                            <p class="card-text mb-0 fs-5">Selamat datang, <strong>{{ Auth::user()->name }}</strong>! 
                                 <span id="greeting" class="fw-bold"></span>
                             </p>
                         </div>
@@ -44,7 +44,7 @@
                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
                                 <i class="fas fa-receipt me-1"></i>Transaksi Hari Ini
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $todayTransactions ?? 0 }}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $todayTransactions }}</div>
                             <div class="text-xs text-muted mt-1">Total transaksi berhasil</div>
                         </div>
                         <div class="col-auto">
@@ -63,7 +63,7 @@
                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
                                 <i class="fas fa-money-bill-wave me-1"></i>Pendapatan Hari Ini
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp {{ number_format($todayRevenue ?? 0, 0, ',', '.') }}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</div>
                             <div class="text-xs text-muted mt-1">Total pendapatan kotor</div>
                         </div>
                         <div class="col-auto">
@@ -82,8 +82,8 @@
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
                                 <i class="fas fa-clock me-1"></i>Menunggu Konfirmasi
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $pendingOnlineOrders ?? 0 }}</div>
-                            <div class="text-xs text-muted mt-1">Pesanan online pending</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $pendingOrders }}</div>
+                            <div class="text-xs text-muted mt-1">Pesanan pending</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-clock fa-2x text-gray-300"></i>
@@ -99,13 +99,13 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                <i class="fas fa-walking me-1"></i>Tiket Offline
+                                <i class="fas fa-check-circle me-1"></i>Tiket Terbayar
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $offlineTicketsToday ?? 0 }}</div>
-                            <div class="text-xs text-muted mt-1">Tiket langsung di loket</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $paidOrders }}</div>
+                            <div class="text-xs text-muted mt-1">Tiket sudah dibayar</div>
                         </div>
                         <div class="col-auto">
-                            <i class="fas fa-walking fa-2x text-gray-300"></i>
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
                         </div>
                     </div>
                 </div>
@@ -163,11 +163,11 @@
                 <div class="card-header bg-primary text-white py-3">
                     <h5 class="card-title mb-0">
                         <i class="fas fa-calendar-day me-2"></i>Jadwal Tayang Hari Ini
-                        <span class="badge bg-light text-primary ms-2">{{ $todaySchedules->count() ?? 0 }}</span>
+                        <span class="badge bg-light text-primary ms-2">{{ $todaySchedules->count() }}</span>
                     </h5>
                 </div>
                 <div class="card-body p-0">
-                    @if(($todaySchedules->count() ?? 0) > 0)
+                    @if($todaySchedules->count() > 0)
                         <div class="table-responsive">
                             <table class="table table-hover mb-0">
                                 <thead class="bg-light">
@@ -183,7 +183,7 @@
                                     @foreach($todaySchedules as $schedule)
                                     @php
                                         $totalKursi = $schedule->kursi->count();
-                                        $kursiTerisi = $schedule->kursi->where('status', 'Dipesan')->count();
+                                        $kursiTerisi = $schedule->kursi->where('status', 'Terisi')->count();
                                         $kursiTersedia = $totalKursi - $kursiTerisi;
                                         $persentase = $totalKursi > 0 ? ($kursiTerisi / $totalKursi) * 100 : 0;
                                     @endphp
@@ -214,10 +214,10 @@
                                             </div>
                                         </td>
                                         <td>
-                                            @if($schedule->jam > now()->format('H:i:s'))
-                                                <span class="badge bg-success">Akan Tayang</span>
+                                            @if($schedule->status == 'active')
+                                                <span class="badge bg-success">Aktif</span>
                                             @else
-                                                <span class="badge bg-primary">Sedang Tayang</span>
+                                                <span class="badge bg-secondary">Nonaktif</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -236,7 +236,7 @@
             </div>
         </div>
 
-        <!-- Right Column - Ringkasan & Transaksi Terbaru -->
+        <!-- Right Column - Ringkasan & Pesanan -->
         <div class="col-lg-4">
             <!-- Ringkasan Pembayaran -->
             <div class="card shadow mb-4">
@@ -246,20 +246,22 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    @if(isset($paymentSummary) && count($paymentSummary) > 0)
+                    @if(array_sum($paymentSummary) > 0)
                         @foreach($paymentSummary as $method => $amount)
-                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
-                            <span class="fw-medium">
-                                <i class="fas fa-{{ $method == 'Cash' ? 'money-bill' : ($method == 'Transfer' ? 'exchange-alt' : 'mobile-alt') }} me-2 text-primary"></i>
-                                {{ $method }}
-                            </span>
-                            <span class="fw-bold text-success">Rp {{ number_format($amount, 0, ',', '.') }}</span>
-                        </div>
+                            @if($amount > 0)
+                            <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                                <span class="fw-medium">
+                                    <i class="fas fa-{{ $method == 'Cash' ? 'money-bill' : ($method == 'Transfer' ? 'exchange-alt' : 'mobile-alt') }} me-2 text-primary"></i>
+                                    {{ $method }}
+                                </span>
+                                <span class="fw-bold text-success">Rp {{ number_format($amount, 0, ',', '.') }}</span>
+                            </div>
+                            @endif
                         @endforeach
                         <hr class="my-3">
                         <div class="d-flex justify-content-between align-items-center p-2 bg-primary text-white rounded">
                             <span class="fw-bold">TOTAL:</span>
-                            <span class="fw-bold fs-5">Rp {{ number_format($todayRevenue ?? 0, 0, ',', '.') }}</span>
+                            <span class="fw-bold fs-5">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</span>
                         </div>
                     @else
                         <div class="text-center py-4">
@@ -270,151 +272,71 @@
                 </div>
             </div>
 
-            <!-- Transaksi Terbaru -->
+            <!-- Semua Pesanan -->
             <div class="card shadow">
-                <div class="card-header bg-dark text-white py-3">
+                <div class="card-header bg-secondary text-white py-3">
                     <h5 class="card-title mb-0">
-                        <i class="fas fa-history me-2"></i>Transaksi Terbaru
-                        <span class="badge bg-light text-dark ms-2">{{ $recentTransactions->count() ?? 0 }}</span>
+                        <i class="fas fa-shopping-bag me-2"></i>Semua Pesanan
+                        <span class="badge bg-light text-dark ms-2">{{ $allOrders->count() }}</span>
                     </h5>
                 </div>
-                <div class="card-body p-0">
-                    @if(($recentTransactions->count() ?? 0) > 0)
+                <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+                    @if($allOrders->count() > 0)
                         <div class="list-group list-group-flush">
-                            @foreach($recentTransactions as $transaction)
+                            @foreach($allOrders as $order)
                             <div class="list-group-item border-0">
                                 <div class="d-flex w-100 justify-content-between align-items-start mb-2">
-                                    <h6 class="mb-0 text-primary">{{ $transaction->pemesanan->jadwal->film->judul }}</h6>
-                                    <span class="badge bg-success fs-6">Rp {{ number_format($transaction->jumlah_bayar, 0, ',', '.') }}</span>
+                                    <h6 class="mb-0 text-primary">{{ $order->jadwal->film->judul }}</h6>
+                                    <span class="badge {{ $order->status == 'pending' ? 'bg-warning' : ($order->status == 'paid' ? 'bg-success' : 'bg-secondary') }}">
+                                        {{ strtoupper($order->status) }}
+                                    </span>
                                 </div>
-                                <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i>{{ $order->user->name ?? 'Customer Offline' }}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>{{ \Carbon\Carbon::parse($order->created_at)->format('H:i') }}
+                                    </small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
                                     <small class="text-muted">
                                         <i class="fas fa-ticket-alt me-1"></i>
-                                        {{ $transaction->pemesanan->kode_pemesanan }}
+                                        {{ $order->kode_pemesanan }}
                                     </small>
-                                    <small class="text-muted">
-                                        <i class="fas fa-clock me-1"></i>
-                                        {{ \Carbon\Carbon::parse($transaction->tanggal_bayar)->format('H:i') }}
+                                    <small class="fw-bold text-success">
+                                        Rp {{ number_format($order->total_harga, 0, ',', '.') }}
                                     </small>
                                 </div>
-                                <div class="mt-2">
-                                    <span class="badge bg-secondary">{{ $transaction->metode_pembayaran }}</span>
-                                    @if($transaction->kasir)
-                                        <small class="text-muted ms-2">by {{ $transaction->kasir->nama }}</small>
+                                
+                                <div class="d-flex justify-content-end mt-2">
+                                    @if($order->status == 'pending')
+                                        <a href="{{ route('kasir.tiket.proses', $order->id) }}" class="btn btn-sm btn-success me-2" 
+                                           onclick="return confirm('Proses pembayaran untuk {{ $order->kode_pemesanan }}?')">
+                                            <i class="fas fa-check me-1"></i>Proses
+                                        </a>
                                     @endif
+                                    <a href="{{ route('kasir.tiket.cetak', $order->id) }}" target="_blank" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-print me-1"></i>Cetak
+                                    </a>
                                 </div>
                             </div>
                             @endforeach
                         </div>
                     @else
                         <div class="text-center py-5">
-                            <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
-                            <h6 class="text-muted">Belum ada transaksi</h6>
-                            <p class="text-muted small">Transaksi akan muncul di sini</p>
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">Belum ada pesanan</h6>
+                            <p class="text-muted small">Pesanan akan muncul di sini</p>
                         </div>
                     @endif
                 </div>
-                <!-- Semua Pesanan -->
-<div class="card shadow mt-4">
-    <div class="card-header bg-secondary text-white py-3">
-        <h5 class="card-title mb-0">
-            <i class="fas fa-shopping-bag me-2"></i>Semua Pesanan
-            <span class="badge bg-light text-dark ms-2">{{ $allOrders->count() ?? 0 }}</span>
-        </h5>
-    </div>
-    <div class="card-body p-0">
-        @if($allOrders->count() > 0)
-            <div class="list-group list-group-flush">
-                @foreach($allOrders as $order)
-                <div class="list-group-item border-0">
-                    <div class="d-flex w-100 justify-content-between align-items-start mb-2">
-                        <h6 class="mb-0 text-primary">{{ $order->jadwal->film->judul }}</h6>
-                        <span class="badge {{ $order->status == 'Pending' ? 'bg-warning' : 'bg-success' }}">
-                            {{ $order->status }}
-                        </span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <small class="text-muted">
-                            <i class="fas fa-user me-1"></i>{{ $order->user->nama }}
-                        </small>
-                        <small class="text-muted">
-                            <i class="fas fa-clock me-1"></i>{{ \Carbon\Carbon::parse($order->created_at)->format('d M H:i') }}
-                        </small>
-                    </div>
-                    <div class="d-flex justify-content-end mt-2">
-                        @if($order->status == 'Pending')
-                            <a href="{{ route('kasir.tiket.proses', $order->id) }}" class="btn btn-sm btn-success me-2">
-                                <i class="fas fa-check me-1"></i>Proses
-                            </a>
-                        @endif
-                        <a href="{{ route('kasir.tiket.cetak', $order->id) }}" target="_blank" class="btn btn-sm btn-primary">
-                            <i class="fas fa-print me-1"></i>Cetak Tiket
-                        </a>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        @else
-            <div class="text-center py-5">
-                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
-                <h6 class="text-muted">Belum ada pesanan</h6>
-                <p class="text-muted small">Pesanan akan muncul di sini</p>
-            </div>
-        @endif
-    </div>
-</div>
-
             </div>
         </div>
     </div>
 </div>
 
-<style>
-.card {
-    border: none;
-    border-radius: 0.5rem;
-    transition: transform 0.2s;
-}
-
-.card:hover {
-    transform: translateY(-2px);
-}
-
-.bg-gradient-primary {
-    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
-}
-
-.border-left-primary { border-left: 0.25rem solid #4e73df !important; }
-.border-left-success { border-left: 0.25rem solid #1cc88a !important; }
-.border-left-info { border-left: 0.25rem solid #36b9cc !important; }
-.border-left-warning { border-left: 0.25rem solid #f6c23e !important; }
-
-.progress {
-    background-color: #eaecf4;
-    border-radius: 0.5rem;
-}
-
-.progress-bar {
-    border-radius: 0.5rem;
-}
-
-.table th {
-    border-top: none;
-    font-weight: 600;
-    color: #5a5c69;
-}
-
-.list-group-item {
-    border: none;
-    padding: 1rem;
-    border-bottom: 1px solid #eaecf4 !important;
-}
-
-.list-group-item:last-child {
-    border-bottom: none !important;
-}
-</style>
-
+<!-- JavaScript tetap sama -->
 <script>
 // Update waktu real-time
 function updateTime() {
@@ -446,10 +368,5 @@ document.addEventListener('DOMContentLoaded', function() {
     updateTime();
     setInterval(updateTime, 1000);
 });
-
-// Auto refresh dashboard setiap 60 detik
-setTimeout(() => {
-    window.location.reload();
-}, 60000);
 </script>
 @endsection

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\KasirController as AdminKasirController;
 use App\Http\Controllers\Admin\KursiController as AdminKursiController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PemesananController as AdminPemesananController;
+use App\Http\Controllers\Admin\PromoController as AdminPromoController;
 
 // Owner Controllers
 use App\Http\Controllers\Owner\LaporanController as OwnerLaporanController;
@@ -43,7 +44,11 @@ Route::middleware(['auth'])->group(function () {
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-
+    
+    // Midtrans Notification (harus tanpa auth untuk callback dari Midtrans)
+    Route::post('/payment/midtrans/notification', [PembayaranController::class, 'handleMidtransNotification'])
+        ->name('payment.midtrans.notification');
+    
     // Pemesanan
     Route::get('/pemesanan/jadwal/{filmId}', [PemesananController::class, 'pilihJadwal'])->name('pemesanan.jadwal');
     Route::get('/pemesanan/kursi/{jadwalId}', [PemesananController::class, 'pilihKursi'])->name('pemesanan.kursi');
@@ -54,12 +59,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/pembayaran/{pemesananId}', [PembayaranController::class, 'showForm'])->name('pembayaran.form');
     Route::post('/pembayaran/{pemesananId}', [PembayaranController::class, 'prosesPembayaran'])->name('pembayaran.proses');
     Route::get('/invoice/{pemesananId}', [PembayaranController::class, 'showInvoice'])->name('invoice.show');
-
-    // Callback Routes untuk simulasi
-    Route::get('/pembayaran/finish', [PembayaranController::class, 'paymentFinish'])->name('pembayaran.finish');
-    Route::get('/pembayaran/error', [PembayaranController::class, 'paymentError'])->name('pembayaran.error');
-    Route::get('/pembayaran/pending', [PembayaranController::class, 'paymentPending'])->name('pembayaran.pending');
-
+    Route::get('/payment/check-status/{pemesanan}', [PembayaranController::class, 'checkPaymentStatus'])->name('payment.check-status');
+    Route::get('/pembayaran/manual/{pemesananId}', [PembayaranController::class, 'showManualForm'])->name('pembayaran.manual');
+    // Callback Routes untuk simulasi - GUNAKAN SATU SET SAJA
+    Route::get('/payment/finish', [PembayaranController::class, 'paymentFinish'])->name('payment.finish');
+    Route::get('/payment/error', [PembayaranController::class, 'paymentError'])->name('payment.error');
+    Route::get('/payment/pending', [PembayaranController::class, 'paymentPending'])->name('payment.pending');
+    // Tambah di routes/web.php
+    Route::get('/payment/generate-token/{pemesananId}', [PembayaranController::class, 'generateSnapToken'])->name('payment.generate-token');
     // Route untuk manual update status (testing di localhost)
     Route::get('/payment/manual-update/{order_id}/{status}', [PembayaranController::class, 'manualUpdate'])
         ->name('payment.manual.update');
@@ -76,7 +83,8 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('harga', AdminHargaController::class)->names('admin.harga');
     Route::resource('kasir', AdminKasirController::class)->names('admin.kasir');
     Route::resource('kursi', AdminKursiController::class)->names('admin.kursi');
-    
+    Route::resource('promo', AdminPromoController::class)->names('admin.promo');
+
     // Pemesanan Routes - MANUAL ROUTES
     Route::get('/pemesanan', [AdminPemesananController::class, 'index'])->name('admin.pemesanan.index');
     Route::get('/pemesanan/{id}', [AdminPemesananController::class, 'show'])->name('admin.pemesanan.show');
@@ -105,7 +113,10 @@ Route::prefix('kasir')->middleware(['auth', 'role:kasir'])->group(function () {
     
     // Tiket Online
     Route::get('/tiket/online', [KasirTiketController::class, 'indexOnline'])->name('kasir.tiket.online');
-    Route::post('/tiket/proses/{pemesananId}', [KasirTiketController::class, 'prosesPembayaranOnline'])->name('kasir.tiket.proses'); 
+    
+    // UBAH INI: dari POST ke GET
+    Route::get('/tiket/proses/{pemesananId}', [KasirTiketController::class, 'prosesPembayaranOnline'])->name('kasir.tiket.proses'); 
+    
     Route::get('/tiket/cetak/{pemesananId}', [KasirTiketController::class, 'cetakTiket'])->name('kasir.tiket.cetak');
     Route::delete('/tiket/online/{id}', [KasirTiketController::class, 'destroy'])->name('kasir.tiket.destroy'); 
 });

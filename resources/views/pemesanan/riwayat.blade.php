@@ -3,7 +3,7 @@
 @section('title', 'Riwayat Pemesanan - TIXKOM')
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5 riwayat-pemesanan-page">
     <div class="row">
         <div class="col-md-12">
             <div class="card">

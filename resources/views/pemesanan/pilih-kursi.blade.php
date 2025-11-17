@@ -3,7 +3,7 @@
 @section('title', 'Pilih Kursi - ' . $jadwal->film->judul)
 
 @section('content')
-<div class="container py-4">
+<div class="container py-4 pilih-kursi-page">
     <div class="row">
         <div class="col-12">
             <!-- Breadcrumb -->
@@ -356,6 +356,7 @@
 
 
 <script>
+// GANTI SEMUA script di pilih-kursi.blade.php dengan ini:
 document.addEventListener('DOMContentLoaded', function() {
     const seatCheckboxes = document.querySelectorAll('.seat-checkbox');
     const continueBtn = document.getElementById('continueBtn');
@@ -365,7 +366,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const hargaPerKursi = {{ $jadwal->film->harga->nominal }};
     let selectedSeats = [];
 
-    // Add event listeners to available seats
+    // Load Midtrans script
+    const script = document.createElement('script');
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+    script.setAttribute('data-client-key', '{{ env('MIDTRANS_CLIENT_KEY') }}');
+    document.head.appendChild(script);
+
+    // Event listener untuk kursi
     seatCheckboxes.forEach(checkbox => {
         if (!checkbox.disabled) {
             checkbox.addEventListener('change', updateOrderSummary);
@@ -376,7 +383,6 @@ document.addEventListener('DOMContentLoaded', function() {
         selectedSeats = [];
         let total = 0;
 
-        // Collect selected seats
         seatCheckboxes.forEach(checkbox => {
             if (checkbox.checked) {
                 const seatLabel = document.querySelector(`label[for="${checkbox.id}"]`);
@@ -427,6 +433,73 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // LANGSUNG MIDTRANS KALO KLIK CONTINUE!
+    continueBtn.addEventListener('click', async function(e) {
+        e.preventDefault();
+        
+        if (selectedSeats.length === 0) {
+            alert('Pilih kursi dulu bang!');
+            return;
+        }
+
+        continueBtn.disabled = true;
+        continueBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Nunggu Midtrans...';
+
+        try {
+            // 1. Submit form buat bikin pemesanan
+            const formData = new FormData(document.getElementById('seatForm'));
+            
+            const response = await fetch("{{ route('pemesanan.proses') }}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                // 2. Dapetin snap token dari Midtrans
+                const tokenResponse = await fetch(`/payment/generate-token/${data.pemesanan_id}`);
+                const tokenData = await tokenResponse.json();
+                
+                if (tokenData.success && tokenData.snap_token) {
+                    // 3. BUKA POPUP MIDTRANS!
+                    window.snap.pay(tokenData.snap_token, {
+                        onSuccess: function(result) {
+                            console.log('Payment success:', result);
+                            window.location.href = '/payment/finish?order_id=' + result.order_id;
+                        },
+                        onPending: function(result) {
+                            console.log('Payment pending:', result);
+                            window.location.href = '/payment/pending?order_id=' + result.order_id;
+                        },
+                        onError: function(result) {
+                            console.log('Payment error:', result);
+                            window.location.href = '/payment/error?order_id=' + result.order_id;
+                        },
+                        onClose: function() {
+                            console.log('Popup ditutup');
+                            continueBtn.disabled = false;
+                            continueBtn.innerHTML = '<i class="fas fa-credit-card me-2"></i>Lanjutkan Pembayaran';
+                        }
+                    });
+                } else {
+                    throw new Error('Gagal dapetin token pembayaran');
+                }
+            } else {
+                throw new Error(data.message || 'Gagal bikin pemesanan');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error: ' + error.message);
+            continueBtn.disabled = false;
+            continueBtn.innerHTML = '<i class="fas fa-credit-card me-2"></i>Lanjutkan Pembayaran';
+        }
+    });
 
     // Initialize
     updateOrderSummary();

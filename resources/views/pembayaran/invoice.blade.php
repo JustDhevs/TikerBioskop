@@ -3,7 +3,7 @@
 @section('title', 'Invoice - ' . $pemesanan->kode_pemesanan)
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5 invoice-page">
     <div class="row justify-content-center">
         <div class="col-md-8">
             <!-- Invoice Card -->

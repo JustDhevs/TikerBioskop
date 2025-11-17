@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Promo;
 use App\Models\Film;
 use Illuminate\Http\Request;
 
@@ -9,10 +9,15 @@ class HomeController extends Controller
 {
     public function index()
     {
+        $promos = Promo::where('status', true)
+        ->whereDate('berlaku_dari', '<=', now())
+        ->whereDate('berlaku_sampai', '>=', now())
+        ->get();
+
         $playNow = Film::playNow()->get();
         $comingSoon = Film::comingSoon()->get();
         
-        return view('home', compact('playNow', 'comingSoon'));
+        return view('home', compact('playNow', 'comingSoon', 'promos'));
     }
 
     public function showFilm($id)

@@ -35,7 +35,7 @@
                                         @foreach($films as $film)
                                         <option value="{{ $film->id }}" 
                                             {{ request('film_id') == $film->id ? 'selected' : '' }}>
-                                            {{ $film->judul }} - Rp {{ number_format($film->harga->nominal, 0, ',', '.') }}
+                                            {{ $film->judul }} - Rp {{ number_format($film->harga->nominal ?? 0, 0, ',', '.') }}
                                         </option>
                                         @endforeach
                                     </select>
@@ -57,7 +57,7 @@
                                         <option value="{{ $jdw->id }}" 
                                             {{ request('jadwal_id') == $jdw->id ? 'selected' : '' }}>
                                             {{ \Carbon\Carbon::parse($jdw->tanggal)->format('d/m/Y') }} - 
-                                            {{ $jdw->jam }} (Studio {{ $jdw->studio }})
+                                            {{ \Carbon\Carbon::parse($jdw->jam)->format('H:i') }} (Studio {{ $jdw->studio }})
                                         </option>
                                         @endforeach
                                     </select>
@@ -86,9 +86,9 @@
                                 @if($selectedJadwal)
                                 <strong>Jadwal:</strong> 
                                 {{ \Carbon\Carbon::parse($selectedJadwal->tanggal)->format('d F Y') }} - 
-                                {{ $selectedJadwal->jam }} | 
+                                {{ \Carbon\Carbon::parse($selectedJadwal->jam)->format('H:i') }} | 
                                 <strong>Studio:</strong> {{ $selectedJadwal->studio }} |
-                                <strong>Harga:</strong> Rp {{ number_format($selectedFilm->harga->nominal, 0, ',', '.') }}
+                                <strong>Harga:</strong> Rp {{ number_format($selectedFilm->harga->nominal ?? 0, 0, ',', '.') }}
                                 @endif
                             </div>
 
@@ -150,7 +150,7 @@
                                 <div class="col-md-6 mb-3">
                                     <label for="nama_pelanggan" class="form-label">Nama Pelanggan</label>
                                     <input type="text" class="form-control" id="nama_pelanggan" name="nama_pelanggan" 
-                                           value="{{ old('nama_pelanggan') }}" required>
+                                           value="{{ old('nama_pelanggan') }}" required placeholder="Masukkan nama pelanggan">
                                 </div>
                                 
                                 <div class="col-md-6 mb-3">

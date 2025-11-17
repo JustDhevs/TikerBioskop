@@ -3,7 +3,39 @@
 @section('title', 'Login - TIXKOM')
 
 @section('content')
-<div class="container py-5">
+
+<style>
+/* TEMPORARY FIX - Taruh CSS langsung di sini */
+.login-page-fix {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+}
+
+.login-page-fix .card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3) !important;
+    background: rgba(255,255,255,0.95);
+}
+
+.login-page-fix .card-header {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
+    border-bottom: none;
+    padding: 2.5rem 2rem;
+    text-align: center;
+}
+
+.login-page-fix .card-header h2 {
+    font-weight: 800;
+    margin: 0;
+    color: white;
+    font-size: 2.2rem;
+}
+</style>
+<div class="container py-5 login-page">
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="card shadow">
@@ -94,3 +126,23 @@
     </div>
 </div>
 @endsection
+<script>
+// Tambahkan di bagian script
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const passwordToggle = document.createElement('button');
+    
+    passwordToggle.type = 'button';
+    passwordToggle.className = 'password-toggle';
+    passwordToggle.innerHTML = '<i class="fas fa-eye"></i>';
+    
+    // Insert toggle button after password input
+    passwordInput.parentNode.appendChild(passwordToggle);
+    
+    passwordToggle.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    });
+});
+</script>

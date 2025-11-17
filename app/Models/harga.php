@@ -16,8 +16,7 @@ class Harga extends Model
         'nominal'
     ];
 
-    // Relationships - PERBAIKI INI
-    public function film()
+    public function films()
     {
         return $this->hasMany(Film::class, 'harga_id'); // ⬅️ GUNAKAN film() BUKAN films()
     }

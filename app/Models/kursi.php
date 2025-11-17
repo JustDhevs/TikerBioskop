@@ -9,27 +9,24 @@ class Kursi extends Model
 {
     use HasFactory;
 
+    // Tentukan nama tabel secara eksplisit
     protected $table = 'kursi';
 
     protected $fillable = [
+        'jadwal_id',
         'kode_kursi',
-        'status',
-        'jadwal_id'
+        'status'
     ];
 
-    // Relationships
+    // Relationship dengan jadwal
     public function jadwal()
     {
         return $this->belongsTo(Jadwal::class);
     }
 
-    public function kursi()
-{
-    return $this->belongsToMany(
-        Kursi::class, 
-        'pemesanan_kursi', // NAMA TABLE PIVOT
-        'pemesanan_id',    // FOREIGN KEY DI PIVOT TABLE  
-        'kursi_id'         // RELATED KEY DI PIVOT TABLE
-    );
-}
+    // Relationship dengan pemesanan (many to many)
+    public function pemesanan()
+    {
+        return $this->belongsToMany(Pemesanan::class, 'pemesanan_kursi');
+    }
 }

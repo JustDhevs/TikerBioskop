@@ -11,12 +11,16 @@ class Pemesanan extends Model
     protected $table = 'pemesanan';
 
     protected $fillable = [
-        'user_id',
-        'jadwal_id', 
-        'kode_pemesanan',
-        'total_harga',
-        'status'
-    ];
+    'user_id',
+    'jadwal_id', 
+    'kode_pemesanan',
+    'order_id',
+    'snap_token', 
+    'total_harga',
+    'status',
+    'metode_pembayaran',
+    'nama_pelanggan' // Tambah ini
+];
 
     // Relationships
     public function user() { return $this->belongsTo(User::class); }

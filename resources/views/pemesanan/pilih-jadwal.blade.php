@@ -3,7 +3,7 @@
 @section('title', 'Pilih Jadwal - ' . $film->judul)
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5 pilih-jadwal-page">
     <div class="row">
         <div class="col-md-12">
             <!-- Breadcrumb -->

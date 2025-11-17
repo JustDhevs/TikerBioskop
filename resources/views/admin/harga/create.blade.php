@@ -45,7 +45,7 @@
                                        name="nominal" 
                                        value="{{ old('nominal') }}" 
                                        min="0"
-                                       step="1000"
+                                       step="1000000"
                                        placeholder="Contoh: 35000"
                                        required>
                                 @error('nominal')

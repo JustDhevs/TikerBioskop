@@ -9,37 +9,41 @@ class Jadwal extends Model
 {
     use HasFactory;
 
-    protected $table = 'jadwal'; // ⬅️ PASTIKAN INI
+    protected $table = 'jadwal';
 
     protected $fillable = [
         'film_id',
-        'studio',
         'tanggal',
-        'jam'
+        'jam',
+        'studio',
+        'status'
     ];
 
-    // Relationships
+    // Relationship dengan film
     public function film()
     {
         return $this->belongsTo(Film::class);
     }
 
-    public function pemesanan()
-    {
-        return $this->hasMany(Pemesanan::class);
-    }
-
+    // TAMBAHKAN RELATIONSHIP DENGAN KURSI
     public function kursi()
     {
         return $this->hasMany(Kursi::class);
     }
 
-    // Accessors
+    // Relationship dengan pemesanan
+    public function pemesanan()
+    {
+        return $this->hasMany(Pemesanan::class);
+    }
+
+    // Accessor untuk format tanggal
     public function getTanggalFormattedAttribute()
     {
         return \Carbon\Carbon::parse($this->tanggal)->translatedFormat('d F Y');
     }
 
+    // Accessor untuk format jam
     public function getJamFormattedAttribute()
     {
         return \Carbon\Carbon::parse($this->jam)->format('H:i');

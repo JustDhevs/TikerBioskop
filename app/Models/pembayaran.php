@@ -19,7 +19,12 @@ class Pembayaran extends Model
         'status_pembayaran',
         'kode_pembayaran',
         'kasir_id',
-        'alasan_penolakan'
+        'alasan_penolakan',
+        'midtrans_snap_token',
+        'midtrans_order_id',
+        'midtrans_transaction_id',
+        'midtrans_payment_type', 
+        'midtrans_response'
     ];
 
     // Relationships

@@ -110,6 +110,12 @@
                     <span>Kelola Kursi</span>
                 </a>
             </li>
+            <li class="nav-item {{ request()->is('admin/promo*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.promo.index') }}">
+                    <i class="fas fa-fw fa-chair"></i>
+                    <span>Kelola promo</span>
+                </a>
+            </li>
 
             @elseif(Auth::user()->role == 'owner')
             <!-- Owner Menu -->
