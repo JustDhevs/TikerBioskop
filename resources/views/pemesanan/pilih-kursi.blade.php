@@ -100,7 +100,7 @@
                                                     <div class="row-label fw-bold text-primary mb-2 text-center">
                                                         Baris {{ $row }}
                                                     </div>
-                                                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                                    <div class="seat-row">
                                                         @for($i = 1; $i <= $seatsPerRow; $i++)
                                                             @php
                                                                 $kodeKursi = $row . $i;
@@ -252,8 +252,10 @@
     border-color: #0056b3;
     transform: scale(1.1);
     box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    animation: pulse 2s infinite;
 }
 
+/* Legend Seat */
 .legend-seat {
     width: 30px;
     height: 30px;
@@ -283,7 +285,7 @@
 
 /* Seat Layout */
 .seat-layout-container {
-    max-width: 600px;
+    max-width: 650px;
     margin: 0 auto;
     padding: 20px;
     background: #f8f9fa;
@@ -291,17 +293,26 @@
     border: 1px solid #e9ecef;
 }
 
+/* Gunakan Grid supaya kursi rata dan tidak turun */
 .seat-row {
-    padding: 10px 0;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr); /* 10 kursi per baris */
+    gap: 8px;
+    justify-items: center;
+    align-items: center;
+    margin-bottom: 25px;
 }
 
 .row-label {
     font-size: 0.9rem;
     margin-bottom: 10px;
+    text-align: center;
+    font-weight: 600;
+    color: #007bff;
 }
 
 .seat-item {
-    margin: 3px;
+    margin: 0; /* hapus margin manual agar grid rapi */
 }
 
 /* Order Summary */
@@ -319,14 +330,19 @@
         height: 35px;
         font-size: 0.8rem;
     }
-    
+
     .seat-layout-container {
         padding: 10px;
     }
-    
+
     .legend-seat {
         width: 25px;
         height: 25px;
+    }
+
+    /* di HP, biar grid tetap rapi tapi bisa wrap */
+    .seat-row {
+        grid-template-columns: repeat(5, 1fr);
     }
 }
 
@@ -336,11 +352,8 @@
     50% { transform: scale(1.05); }
     100% { transform: scale(1); }
 }
-
-.seat.selected {
-    animation: pulse 2s infinite;
-}
 </style>
+
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

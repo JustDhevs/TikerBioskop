@@ -14,7 +14,7 @@ class DashboardController extends Controller
     public function index()
     {
         $today = Carbon::today();
-
+        $allOrders = Pemesanan::with('jadwal.film', 'user')->orderBy('created_at', 'desc')->get();
         $todayTransactions = Pembayaran::where('kasir_id', auth()->id())
             ->whereDate('tanggal_bayar', $today)
             ->count();
@@ -66,7 +66,8 @@ class DashboardController extends Controller
             'offlineTicketsToday',
             'todaySchedules',
             'recentTransactions',
-            'paymentSummary'
+            'paymentSummary',
+            'allOrders' 
         ));
     }
 }

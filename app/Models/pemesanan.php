@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
 class Pemesanan extends Model
 {
     use HasFactory;
@@ -20,28 +19,23 @@ class Pemesanan extends Model
     ];
 
     // Relationships
-    public function user()
-    {
-        return $this->belongsTo(User::class);
+    public function user() { return $this->belongsTo(User::class); }
+    public function jadwal() { return $this->belongsTo(Jadwal::class); }
+    public function kursi() { 
+        return $this->belongsToMany(Kursi::class, 'pemesanan_kursi', 'pemesanan_id', 'kursi_id'); 
+    }
+    public function pembayaran() { 
+        return $this->hasOne(Pembayaran::class, 'pemesanan_id'); 
     }
 
-    public function jadwal()
+    protected static function booted()
     {
-        return $this->belongsTo(Jadwal::class);
-    }
+        static::deleting(function ($pemesanan) {
+            // Hapus pembayaran terkait
+            $pemesanan->pembayaran()->delete();
 
-    public function kursi()
-    {
-    return $this->belongsToMany(
-        Kursi::class, 
-        'pemesanan_kursi', // NAMA TABLE PIVOT
-        'pemesanan_id',    // FOREIGN KEY DI PIVOT TABLE  
-        'kursi_id'         // RELATED KEY DI PIVOT TABLE
-    );
-    }
-
-    public function pembayaran()
-    {
-        return $this->hasOne(Pembayaran::class, 'pemesanan_id');
+            // Lepas relasi kursi
+            $pemesanan->kursi()->detach();
+        });
     }
 }

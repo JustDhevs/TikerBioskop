@@ -105,8 +105,7 @@ Route::prefix('kasir')->middleware(['auth', 'role:kasir'])->group(function () {
     
     // Tiket Online
     Route::get('/tiket/online', [KasirTiketController::class, 'indexOnline'])->name('kasir.tiket.online');
-    Route::post('/tiket/proses/{pemesananId}', [KasirTiketController::class, 'prosesPembayaranOnline'])->name('kasir.tiket.proses'); // ⬅️ INI YANG HILANG
-    
-    // Cetak Tiket
+    Route::post('/tiket/proses/{pemesananId}', [KasirTiketController::class, 'prosesPembayaranOnline'])->name('kasir.tiket.proses'); 
     Route::get('/tiket/cetak/{pemesananId}', [KasirTiketController::class, 'cetakTiket'])->name('kasir.tiket.cetak');
+    Route::delete('/tiket/online/{id}', [KasirTiketController::class, 'destroy'])->name('kasir.tiket.destroy'); 
 });

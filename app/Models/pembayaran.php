@@ -9,13 +9,13 @@ class Pembayaran extends Model
 {
     use HasFactory;
 
-    protected $table = 'pembayaran'; // ⬅️ PASTIKAN INI
-
+    protected $table = 'pembayaran';
     protected $fillable = [
         'pemesanan_id',
         'metode_pembayaran',
         'tanggal_bayar', 
         'jumlah_bayar',
+        'bukti_pembayaran',
         'status_pembayaran',
         'kode_pembayaran',
         'kasir_id',

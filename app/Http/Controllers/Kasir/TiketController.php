@@ -154,4 +154,21 @@ class TiketController extends Controller
 
         return view('kasir.tiket.cetak', compact('pemesanan'));
     }
+    public function destroy($id)
+    {
+    $pemesanan = Pemesanan::findOrFail($id);
+
+    // Hapus pembayaran terkait
+    $pemesanan->pembayaran()->delete();
+
+    // Lepas hubungan kursi (pivot table)
+    $pemesanan->kursi()->detach();
+
+    // Baru hapus pemesanan
+    $pemesanan->delete();
+
+    return redirect()->route('kasir.tiket.online')
+                     ->with('success', 'Pesanan berhasil dihapus.');
+    }
+
 }

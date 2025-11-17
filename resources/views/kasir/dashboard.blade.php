@@ -314,6 +314,56 @@
                         </div>
                     @endif
                 </div>
+                <!-- Semua Pesanan -->
+<div class="card shadow mt-4">
+    <div class="card-header bg-secondary text-white py-3">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-shopping-bag me-2"></i>Semua Pesanan
+            <span class="badge bg-light text-dark ms-2">{{ $allOrders->count() ?? 0 }}</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if($allOrders->count() > 0)
+            <div class="list-group list-group-flush">
+                @foreach($allOrders as $order)
+                <div class="list-group-item border-0">
+                    <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                        <h6 class="mb-0 text-primary">{{ $order->jadwal->film->judul }}</h6>
+                        <span class="badge {{ $order->status == 'Pending' ? 'bg-warning' : 'bg-success' }}">
+                            {{ $order->status }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>{{ $order->user->nama }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>{{ \Carbon\Carbon::parse($order->created_at)->format('d M H:i') }}
+                        </small>
+                    </div>
+                    <div class="d-flex justify-content-end mt-2">
+                        @if($order->status == 'Pending')
+                            <a href="{{ route('kasir.tiket.proses', $order->id) }}" class="btn btn-sm btn-success me-2">
+                                <i class="fas fa-check me-1"></i>Proses
+                            </a>
+                        @endif
+                        <a href="{{ route('kasir.tiket.cetak', $order->id) }}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-print me-1"></i>Cetak Tiket
+                        </a>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        @else
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                <h6 class="text-muted">Belum ada pesanan</h6>
+                <p class="text-muted small">Pesanan akan muncul di sini</p>
+            </div>
+        @endif
+    </div>
+</div>
+
             </div>
         </div>
     </div>

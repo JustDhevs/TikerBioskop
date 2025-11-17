@@ -24,7 +24,7 @@
                             </h3>
                         </div>
                         <div class="card-body">
-                            <form method="POST" action="{{ route('pembayaran.proses', $pemesanan->id) }}" id="paymentForm">
+                            <form method="POST" action="{{ route('pembayaran.proses', $pemesanan->id) }}" id="paymentForm"enctype="multipart/form-data">
                                 @csrf
 
                                 <!-- Order Summary -->
@@ -46,36 +46,53 @@
                                     </div>
                                 </div>
 
-                                <!-- Payment Methods -->
                                 <div class="mb-3">
-                                    <label class="form-label fw-bold">Pilih Metode Pembayaran <span class="text-danger">*</span></label>
+    <label class="form-label fw-bold">Pilih Metode Pembayaran <span class="text-danger">*</span></label>
+
                                     <div class="border rounded p-3">
                                         <div class="form-check mb-2">
-                                            <input class="form-check-input" type="radio" name="metode_pembayaran" 
-                                                id="cash" value="Cash" checked required>
+                                            <input class="form-check-input metodeRadio" type="radio" name="metode_pembayaran"
+                                                id="cash" value="Cash" checked>
                                             <label class="form-check-label" for="cash">
                                                 <i class="fas fa-money-bill-wave me-2 text-success"></i>
-                                                <strong>Cash</strong> - Bayar di loket kasir
+                                                <strong>Cash</strong> - Bayar langsung ke kasir
                                             </label>
                                         </div>
+
                                         <div class="form-check mb-2">
-                                            <input class="form-check-input" type="radio" name="metode_pembayaran" 
-                                                id="transfer" value="Transfer" required>
+                                            <input class="form-check-input metodeRadio" type="radio" name="metode_pembayaran"
+                                                id="transfer" value="Transfer">
                                             <label class="form-check-label" for="transfer">
                                                 <i class="fas fa-exchange-alt me-2 text-info"></i>
-                                                <strong>Transfer Bank</strong> - Transfer manual ke rekening
+                                                <strong>Transfer Bank</strong>
                                             </label>
                                         </div>
+
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="metode_pembayaran" 
-                                                id="ewallet" value="E-Wallet" required>
+                                            <input class="form-check-input metodeRadio" type="radio" name="metode_pembayaran"
+                                                id="ewallet" value="E-Wallet">
                                             <label class="form-check-label" for="ewallet">
                                                 <i class="fas fa-mobile-alt me-2 text-warning"></i>
-                                                <strong>E-Wallet</strong> - QRIS, GoPay, OVO, Dana
+                                                <strong>E-Wallet</strong> - QRIS / Dana / OVO / GoPay
                                             </label>
                                         </div>
                                     </div>
+
                                     @error('metode_pembayaran')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Upload Bukti Pembayaran -->
+                                <div class="mb-3" id="uploadBuktiWrapper" style="display:none;">
+                                    <label class="form-label fw-bold">Upload Bukti Pembayaran <span class="text-danger">*</span></label>
+
+                                    <input type="file" class="form-control" name="bukti_pembayaran"
+                                        id="buktiPembayaran" accept="image/*,.jpg,.jpeg,.png">
+
+                                    <small class="text-muted">Upload bukti transfer / QRIS.</small>
+
+                                    @error('bukti_pembayaran')
                                         <div class="text-danger mt-1">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -166,11 +183,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const paymentForm = document.getElementById('paymentForm');
     const submitBtn = document.getElementById('submitBtn');
     const paymentMethods = document.querySelectorAll('input[name="metode_pembayaran"]');
+
     const instructionsDiv = document.getElementById('paymentInstructions');
     const instructionTitle = document.getElementById('instructionTitle');
     const instructionContent = document.getElementById('instructionContent');
 
-    // Simpan data dalam variabel JavaScript
+    const uploadWrapper = document.getElementById('uploadBuktiWrapper');
+    const buktiInput = document.getElementById('buktiPembayaran');
+
+    // Data dari Laravel
     const totalHarga = {{ $pemesanan->total_harga }};
     const kodePemesanan = '{{ $pemesanan->kode_pemesanan }}';
     const formattedTotal = new Intl.NumberFormat('id-ID').format(totalHarga);
@@ -178,95 +199,71 @@ document.addEventListener('DOMContentLoaded', function() {
     const paymentInstructions = {
         'E-Wallet': {
             title: 'Instruksi Pembayaran E-Wallet',
-            content: '<ol>' +
-                     '<li>Buka aplikasi e-wallet Anda (GoPay, OVO, DANA, LinkAja, dll)</li>' +
-                     '<li>Pilih menu "Bayar" atau "Scan QR"</li>' +
-                     '<li>Scan QR code di loket kasir TIXKOM</li>' +
-                     '<li>Masukkan nominal <strong>Rp ' + formattedTotal + '</strong></li>' +
-                     '<li>Konfirmasi pembayaran dan tunjukkan bukti ke kasir</li>' +
-                     '</ol>' +
-                     '<div class="alert alert-info mt-3">' +
-                     '<small>' +
-                     '<i class="fas fa-info-circle me-1"></i>' +
-                     'Tunjukkan bukti pembayaran ke kasir untuk verifikasi.' +
-                     '</small>' +
-                     '</div>'
+            content: `
+                <ol>
+                    <li>Buka aplikasi e-wallet Anda</li>
+                    <li>Pilih menu "Bayar" atau "Scan QR"</li>
+                    <li>Scan QR code di loket kasir TIXKOM</li>
+                    <li>Masukkan nominal <strong>Rp ${formattedTotal}</strong></li>
+                    <li>Upload bukti pembayaran</li>
+                </ol>
+            `
         },
         'Transfer': {
             title: 'Instruksi Pembayaran Transfer Bank',
-            content: '<p>Transfer ke salah satu rekening berikut:</p>' +
-                     '<div class="table-responsive">' +
-                     '<table class="table table-sm">' +
-                     '<thead>' +
-                     '<tr>' +
-                     '<th>Bank</th>' +
-                     '<th>No. Rekening</th>' +
-                     '<th>Atas Nama</th>' +
-                     '</tr>' +
-                     '</thead>' +
-                     '<tbody>' +
-                     '<tr>' +
-                     '<td>BCA</td>' +
-                     '<td>123 456 7890</td>' +
-                     '<td>TIXKOM INDONESIA</td>' +
-                     '</tr>' +
-                     '<tr>' +
-                     '<td>Mandiri</td>' +
-                     '<td>098 765 4321</td>' +
-                     '<td>TIXKOM INDONESIA</td>' +
-                     '</tr>' +
-                     '<tr>' +
-                     '<td>BNI</td>' +
-                     '<td>567 890 1234</td>' +
-                     '<td>TIXKOM INDONESIA</td>' +
-                     '</tr>' +
-                     '</tbody>' +
-                     '</table>' +
-                     '</div>' +
-                     '<p><strong>Nominal:</strong> Rp ' + formattedTotal + '</p>' +
-                     '<p><strong>Kode Unik:</strong> ' + kodePemesanan + '</p>' +
-                     '<div class="alert alert-warning mt-3">' +
-                     '<small>' +
-                     '<i class="fas fa-exclamation-triangle me-1"></i>' +
-                     'Setelah transfer, tunjukkan bukti transfer ke kasir untuk verifikasi.' +
-                     '</small>' +
-                     '</div>'
+            content: `
+                <p>Transfer ke salah satu rekening berikut:</p>
+                <ul>
+                    <li>BCA — 1234567890 — TIXKOM INDONESIA</li>
+                    <li>Mandiri — 0987654321 — TIXKOM INDONESIA</li>
+                    <li>BNI — 5678901234 — TIXKOM INDONESIA</li>
+                </ul>
+                <p>Nominal: <strong>Rp ${formattedTotal}</strong></p>
+                <p>Kode Unik: <strong>${kodePemesanan}</strong></p>
+            `
         },
         'Cash': {
             title: 'Instruksi Pembayaran Cash',
-            content: '<p>Bayar langsung di loket bioskop TIXKOM:</p>' +
-                     '<ol>' +
-                     '<li>Bawa kode pemesanan: <strong>' + kodePemesanan + '</strong></li>' +
-                     '<li>Tunjukan kode pemesanan ke kasir</li>' +
-                     '<li>Bayar dengan cash sebesar <strong>Rp ' + formattedTotal + '</strong></li>' +
-                     '<li>Tunggu konfirmasi dari kasir</li>' +
-                     '</ol>' +
-                     '<div class="alert alert-warning mt-3">' +
-                     '<small>' +
-                     '<i class="fas fa-clock me-1"></i>' +
-                     'Batas waktu pembayaran: 2 jam dari pemesanan.' +
-                     '</small>' +
-                     '</div>'
+            content: `
+                <p>Bawa kode pemesanan: <strong>${kodePemesanan}</strong></p>
+                <p>Bayar di loket sebesar <strong>Rp ${formattedTotal}</strong></p>
+            `
         }
     };
 
-    // Update instructions when payment method changes
-    paymentMethods.forEach(method => {
-        method.addEventListener('change', function() {
-            const selectedMethod = this.value;
-            
-            if (paymentInstructions[selectedMethod]) {
-                instructionTitle.textContent = paymentInstructions[selectedMethod].title;
-                instructionContent.innerHTML = paymentInstructions[selectedMethod].content;
-            }
+    function updatePaymentUI(method) {
+        // Update instruksi
+        instructionTitle.textContent = paymentInstructions[method].title;
+        instructionContent.innerHTML = paymentInstructions[method].content;
+
+        // Show/hide upload bukti
+        const needUpload = (method === 'Transfer' || method === 'E-Wallet');
+
+        uploadWrapper.style.display = needUpload ? 'block' : 'none';
+        buktiInput.required = needUpload;
+
+        if (!needUpload) {
+            buktiInput.value = ""; // reset saat cash
+        }
+    }
+
+    // Ambil method yang tercentang REAL
+    const initialMethod = document.querySelector('input[name="metode_pembayaran"]:checked').value;
+    updatePaymentUI(initialMethod);
+
+    // Saat user ganti metode
+    paymentMethods.forEach(radio => {
+        radio.addEventListener('change', function() {
+            updatePaymentUI(this.value);
         });
     });
 
     // Prevent double submit
-    paymentForm.addEventListener('submit', function(e) {
+    paymentForm.addEventListener('submit', function() {
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memproses...';
     });
 });
 </script>
+
 @endsection
